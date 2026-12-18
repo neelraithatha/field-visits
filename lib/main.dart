@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -32,11 +34,26 @@ class TodayVisitsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(syncServiceProvider).start();
+    final offline = ref.watch(offlineModeProvider);
     final visits = ref.watch(visitListProvider);
     return Scaffold(
       appBar: AppBar(
         title: const Text("Today's visits"),
         actions: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Offline'),
+              Switch(
+                value: offline,
+                onChanged: (value) {
+                  ref.read(offlineModeProvider.notifier).state = value;
+                  if (!value) ref.read(syncServiceProvider).syncNow();
+                },
+              ),
+            ],
+          ),
           IconButton(
             tooltip: 'Refresh visits',
             onPressed: () => ref.invalidate(visitListProvider),
