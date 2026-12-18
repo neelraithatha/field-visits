@@ -1,17 +1,32 @@
-# field_visits
+# Field Visits
 
-A new Flutter project.
+A small Flutter app for logging shop visits. Visit records are stored locally in SQLite, and the home screen lists today's visits with their sync status.
 
-## Getting Started
+## Run it
 
-This project is a starting point for a Flutter application.
+```sh
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+Run the tests with:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```sh
+flutter test
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Sync behavior
+
+The app uses a fake sync endpoint; there is no server integration yet. New visits are queued locally and sent in the background. The endpoint waits briefly and sometimes fails. Failed visits show a **Failed** badge and retry with exponential backoff, starting at one second and capped at five minutes. A successful retry changes the badge to **Synced**.
+
+Use the **Offline** switch in the home screen's app bar to simulate having no connection. While enabled, every sync attempt fails; turn it off to let eligible visits sync again.
+
+## Codex
+
+I used Codex to build the visit model and SQLite storage, add Riverpod providers and screens, implement simulated sync and retries, and write a sync service unit test. I reviewed the generated changes and asked Codex to fix the startup race revealed by that test.
+
+## Next steps
+
+- Connect a real sync API and define server-side conflict handling.
+- Add visit editing, search, and history beyond today.
+- Expand tests for offline mode, retry limits, and persistence.
